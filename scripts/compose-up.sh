@@ -14,7 +14,7 @@ run_docker_compose_up() {
     cd "$HELIOS_ROOT" || { log "Error: Could not change to $HELIOS_ROOT"; exit 1; }
 
     # Run docker compose and capture output, preserving exit code
-    docker compose up -d 2>&1 | tee -a "$LOG_FILE"
+    docker compose -p helios up -d 2>&1 | tee -a "$LOG_FILE"
     local exit_code=${PIPESTATUS[0]}
 
     if [ $exit_code -eq 0 ]; then

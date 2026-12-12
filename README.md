@@ -140,7 +140,7 @@ Operational services run alongside the pipeline:
   - `helios_console_agent_network` — isolated Portainer ↔ Agent channel
   - `helios_default` — main network for all media services
 - **File-based Docker Secrets** stored at `/etc/HELIOS/secrets/` (symlinked into the repo). Keeps credentials out of env files and out of git.
-- **Environment**: `env.sh` is the repo-local, gitignored source of truth for configuration, auto-loaded by direnv on `cd` (via `.envrc`). The `.env` consumed by Docker Compose is generated from it by `system-verify.sh`.
+- **Environment**: `env.sh` is the repo-local, gitignored source of truth for configuration, auto-loaded by direnv on `cd` (via `.envrc`). The `.env` consumed by Docker Compose is checked by `system-verify.sh`. Preserve the separately provisioned Portainer agent setting in the private file.
 - **NVIDIA GPU passthrough** for Plex, paired with an inline 16 GB `plex_transcode` tmpfs volume — faster transcoding and auto-cleanup on container stop.
 - **Docker socket integration** for Homarr: the container runs as root and reads the mounted Docker socket directly, so the dashboard surfaces live container state without `privileged` (a read-scoped socket proxy is the recommended next hardening step).
 
@@ -148,14 +148,14 @@ Operational services run alongside the pipeline:
 
 The engineering surface lives in `scripts/` and the Compose files:
 
-- **`scripts/_common.sh`** — shared Bash library sourced by every script. Provides `set -euo pipefail`, path and root detection, env sourcing, color logging, ERR/EXIT traps, and opt-out flags: `HELIOS_NO_ERREXIT=1` for scripts that need to continue past failures (e.g. `test-api-connectivity.sh`), and `HELIOS_START_MSG` for custom banners.
+- **`scripts/_common.sh`** — shared Bash library for lifecycle scripts. Provides `set -euo pipefail`, path and root detection, env sourcing, color logging, ERR/EXIT traps, and opt-out flags: `HELIOS_NO_ERREXIT=1` for scripts that need to continue past failures (e.g. `test-api-connectivity.sh`), and `HELIOS_START_MSG` for custom banners.
 - **`scripts/docker-rebuild.sh`** — non-destructive image update. Never runs `compose down`; only `pull` + `up --remove-orphans`, so containers with unchanged images are left running. Features: `--dry-run`, `--skip-prune`, `--skip-health-check`, `--project-dir`; structured exit codes (`0` healthy / `1` partial / `2` complete failure); NVIDIA CDI spec regeneration after driver updates; Plex version drift detection against the PlexPass/public channel; `jq`-based post-update health check with severity assessment; up to 3 retry attempts for transient D-state failures.
-- **`scripts/system-verify.sh`** — validates Docker/Compose availability, env vars, secrets file presence and `600` permissions, and external networks/volumes. Auto-generates `.env` from `env.sh` for Compose consumption.
+- **`scripts/system-verify.sh`** — validates Docker/Compose availability, env vars, secrets file presence and `600` permissions, and external networks/volumes. Read-only by default. Use `--check-env` to validate just the private Compose inputs and `--generate-env` to update them explicitly.
 - **`scripts/test-api-connectivity.sh`** — end-to-end API probes across all services using per-service tokens (Plex token, Homarr API key via `ApiKey` header, Portainer token via `X-API-Key` over HTTPS 9443).
 - **`scripts/compose-up.sh` / `compose-down.sh` / `compose-refresh.sh`** — lifecycle scripts. `compose-refresh` delegates to the other two as subprocesses so each phase produces its own log file.
-- **`scripts/media-clean.sh`** — purges Usenet `complete/` and `incomplete/` directories, cycling SABnzbd around the cleanup.
+- **`scripts/media-clean.sh`** — previews the selected download paths. Use `--apply` with confirmation for scoped cleanup only after imports and queues are idle.
 
-All scripts log dual-output to console and `logs/<script>.log`.
+Lifecycle commands log to the console and `logs/<script>.log`. Validation writes only to the console.
 
 ## 💾 Storage & Data Layout
 
