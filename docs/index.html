@@ -1,1113 +1,174 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HELIOS - Self-Hosted Media Management & Server Administration</title>
-    <meta name="description" content="Self-hosted media management and server administration system built with Docker">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <style>
-        :root {
-            --bg-primary: #0a0a0f;
-            --bg-secondary: #12121a;
-            --card-bg: #1a1a24;
-            --card-border: #2a2a3a;
-            --text-primary: #ffffff;
-            --text-body: #e5e7eb;
-            --text-muted: #d1d5db;
-            --secondary-color: #6366f1;
-            --helios-color: #f59e0b;
-            --accent-color: #f59e0b;
-        }
-
-        /* Override Bootstrap text colors - make ALL text visible */
-        .text-muted {
-            color: #d1d5db !important;
-        }
-
-        p.text-muted,
-        .card p.text-muted,
-        .small.text-muted,
-        small.text-muted {
-            color: #c4c8cc !important;
-        }
-
-        /* Card headings and content */
-        .card h4,
-        .card h5,
-        .card h6,
-        .card strong {
-            color: #ffffff !important;
-        }
-
-        .feature-card h5,
-        .skill-card h6 {
-            color: #ffffff !important;
-        }
-
-        /* System components - service names */
-        .card-body strong {
-            color: #ffffff !important;
-        }
-
-        /* Screenshot card captions */
-        .screenshot-card p,
-        .screenshot-card .card-body p {
-            color: #e5e7eb !important;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            line-height: 1.6;
-        }
-
-        /* Navigation */
-        .navbar {
-            background: rgba(10, 10, 15, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--card-border);
-            padding: 1rem 0;
-        }
-
-        .navbar-brand img {
-            height: 32px;
-        }
-
-        .nav-link {
-            color: var(--text-muted) !important;
-            font-size: 0.875rem;
-            transition: color 0.2s;
-        }
-
-        .nav-link:hover {
-            color: var(--helios-color) !important;
-        }
-
-        /* Hero Section */
-        .hero {
-            padding: 6rem 0 4rem;
-            text-align: center;
-            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 800px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .hero h1 {
-            font-size: 3.5rem;
-            font-weight: 700;
-            letter-spacing: -1px;
-            margin-bottom: 1rem;
-        }
-
-        .hero .lead {
-            font-size: 1.25rem;
-            color: var(--text-body);
-        }
-
-        .hero .subtitle {
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Section Styling */
-        section {
-            padding: 5rem 0;
-        }
-
-        section h2 {
-            font-weight: 600;
-            margin-bottom: 3rem;
-        }
-
-        .section-dark {
-            background: var(--card-bg);
-        }
-
-        /* Cards */
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(245, 158, 11, 0.15);
-        }
-
-        /* Feature Cards */
-        .feature-card {
-            padding: 2rem;
-            text-align: center;
-        }
-
-        .feature-icon {
-            width: 56px;
-            height: 56px;
-            background: linear-gradient(135deg, var(--secondary-color), var(--helios-color));
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1.5rem;
-            font-size: 1.5rem;
-        }
-
-        .feature-card h5 {
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .feature-card p {
-            color: #d0d0e0;
-        }
-
-        /* HELIOS Section */
-        .helios-section {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
-            border-top: 1px solid rgba(245, 158, 11, 0.2);
-            border-bottom: 1px solid rgba(245, 158, 11, 0.2);
-        }
-
-        .helios-badge {
-            background: linear-gradient(135deg, var(--helios-color), #d97706);
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* Service Pills */
-        .service-pill {
-            background: rgba(245, 158, 11, 0.2);
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            font-size: 0.875rem;
-            display: inline-block;
-            margin: 0.25rem;
-            color: #fbbf24;
-        }
-
-        /* Architecture section text */
-        .helios-section p.text-muted {
-            color: #c0c0d0 !important;
-        }
-
-        .helios-section .small.text-muted {
-            color: #b8b8c8 !important;
-        }
-
-        .helios-section ul li {
-            color: #c8c8d8;
-        }
-
-        /* Architecture Diagram */
-        .arch-cluster-box {
-            border: 2px dashed rgba(245, 158, 11, 0.4);
-            border-radius: 16px;
-            padding: 1.25rem;
-            background: rgba(245, 158, 11, 0.05);
-        }
-
-        .arch-cluster-title {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #fbbf24;
-            margin-bottom: 1rem;
-            text-align: center;
-        }
-
-        .arch-cluster-title strong {
-            color: #fbbf24 !important;
-        }
-
-        .arch-vm-box {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.1) 100%);
-            border: 1px solid rgba(245, 158, 11, 0.5);
-            border-radius: 12px;
-            padding: 1rem;
-            text-align: center;
-        }
-
-        .arch-vm-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: #ffffff;
-            margin-bottom: 0.25rem;
-        }
-
-        .arch-vm-path {
-            font-size: 0.7rem;
-            color: #9ca3af;
-            font-family: 'Monaco', 'Consolas', monospace;
-            margin-bottom: 1rem;
-        }
-
-        .arch-stacks-row {
-            display: flex;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .arch-stack-box {
-            flex: 1;
-            min-width: 140px;
-            border-radius: 10px;
-            padding: 0.75rem;
-            text-align: center;
-        }
-
-        .arch-stack-box.console {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%);
-            border: 1px solid rgba(99, 102, 241, 0.4);
-        }
-
-        .arch-stack-box.media {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.05) 100%);
-            border: 1px solid rgba(245, 158, 11, 0.4);
-        }
-
-        .arch-stack-title {
-            font-weight: 600;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #e5e7eb;
-            margin-bottom: 0.5rem;
-        }
-
-        .arch-services {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.25rem;
-            justify-content: center;
-        }
-
-        .arch-service-tag {
-            background: rgba(245, 158, 11, 0.2);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            padding: 0.2rem 0.5rem;
-            border-radius: 6px;
-            font-size: 0.65rem;
-            color: #fbbf24;
-        }
-
-        .arch-stack-box.console .arch-service-tag {
-            background: rgba(99, 102, 241, 0.2);
-            border-color: rgba(99, 102, 241, 0.35);
-            color: #a5b4fc;
-        }
-
-        .arch-box.vm-box {
-            border-color: rgba(245, 158, 11, 0.5);
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.1) 100%);
-        }
-
-        .arch-box-title {
-            font-weight: 600;
-            font-size: 0.875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--helios-color);
-            margin-bottom: 0.5rem;
-        }
-
-        .arch-box-content {
-            font-size: 0.8rem;
-            color: #c4c8cc;
-        }
-
-        .services-list {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-        }
-
-        .service-tag {
-            background: rgba(245, 158, 11, 0.15);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            padding: 0.25rem 0.5rem;
-            border-radius: 6px;
-            font-size: 0.7rem;
-            color: #fbbf24;
-        }
-
-        /* Component Cards */
-        .component-card {
-            padding: 1.5rem;
-        }
-
-        .component-card h5 {
-            color: #ffffff;
-        }
-
-        .component-card strong {
-            color: #e8e8e8;
-        }
-
-        .component-card h6 {
-            color: #e0e0e0;
-        }
-
-        .component-icon {
-            width: 32px;
-            height: 32px;
-            object-fit: contain;
-        }
-
-        /* Deployment Cards */
-        .deployment-url {
-            background: rgba(245, 158, 11, 0.15);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-family: 'Monaco', 'Consolas', monospace;
-            font-size: 0.875rem;
-            color: var(--helios-color);
-        }
-
-        /* Skill Cards */
-        .skill-card {
-            padding: 1.5rem;
-            text-align: center;
-        }
-
-        .skill-card h6 {
-            color: #ffffff;
-        }
-
-        .skill-card p {
-            color: #c8c8d8;
-        }
-
-        .skill-icon {
-            font-size: 2rem;
-            margin-bottom: 1rem;
-        }
-
-        /* Screenshots Section */
-        .screenshot-card {
-            border-radius: 12px;
-            overflow: hidden;
-            cursor: pointer;
-        }
-
-        .screenshot-card img {
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            transition: transform 0.3s;
-        }
-
-        .screenshot-card:hover img {
-            transform: scale(1.05);
-        }
-
-        /* Lightbox */
-        .lightbox {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.95);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            padding: 2rem;
-        }
-
-        .lightbox.active {
-            display: flex;
-        }
-
-        .lightbox img {
-            max-width: 100%;
-            max-height: 90vh;
-            object-fit: contain;
-            border-radius: 8px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-        }
-
-        .lightbox-close {
-            position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            color: white;
-            font-size: 2rem;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.2s;
-        }
-
-        .lightbox-close:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .lightbox-caption {
-            position: absolute;
-            bottom: 2rem;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #d1d5db;
-            font-size: 1rem;
-            text-align: center;
-        }
-
-        /* Footer */
-        footer {
-            padding: 3rem 0;
-            border-top: 1px solid var(--card-border);
-        }
-
-        footer a {
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        footer a:hover {
-            color: var(--helios-color);
-        }
-
-        /* GIR Footer */
-        .gir-footer img {
-            width: 80px;
-            height: 80px;
-            transition: transform 0.3s;
-        }
-
-        .gir-footer img:hover {
-            transform: scale(1.1);
-        }
-
-        /* Buttons */
-        .btn-helios {
-            background: linear-gradient(135deg, var(--helios-color), #d97706);
-            border: none;
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            font-weight: 500;
-            text-decoration: none;
-            display: inline-block;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .btn-helios:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
-            color: white;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .hero h1 {
-                font-size: 2.5rem;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HELIOS</title>
+  <meta name="description" content="Follow a movie or TV request through HELIOS, a self-hosted Plex media stack built with Docker Compose on Proxmox.">
+  <meta name="theme-color" content="#090e17">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="helios.css">
 </head>
-
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-        <div class="container">
-            <a class="navbar-brand" href="#">
-                <img src="./media/HELIOS.gif" alt="HELIOS">
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#architecture">Architecture</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#components">Components</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#screenshots">Screenshots</a></li>
-                    <li class="nav-item"><a class="nav-link" href="https://github.com/pjmarz/HELIOS">GitHub</a></li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="container text-center">
-            <span class="helios-badge mb-4 d-inline-block">PORTFOLIO PROJECT</span>
-            <div class="mb-3">
-                <img src="./media/HELIOS.gif" alt="HELIOS" style="max-width: 280px;">
-            </div>
-            <p class="lead">Self-Hosted Media Management & Server Administration System</p>
-            <p class="subtitle mt-3">Automated media collection, organization, and server management through
-                containerized services — running inside a Proxmox VM with Docker.</p>
-            <a href="https://github.com/pjmarz/HELIOS" class="btn-helios mt-4">
-                <i class="bi bi-github me-2"></i>View on GitHub
-            </a>
-        </div>
-    </section>
-
-    <!-- Key Features Section -->
-    <section id="features">
-        <div class="container">
-            <h2 class="text-center">Key Features</h2>
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="card feature-card h-100">
-                        <div class="feature-icon">
-                            <i class="bi bi-film text-white"></i>
-                        </div>
-                        <h5>Media Management</h5>
-                        <p class="text-muted small">Automated media collection and organization with Radarr, Sonarr,
-                            Bazarr, and Plex for seamless streaming.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card feature-card h-100">
-                        <div class="feature-icon">
-                            <i class="bi bi-server text-white"></i>
-                        </div>
-                        <h5>Server Administration</h5>
-                        <p class="text-muted small">Comprehensive management with Portainer, Tautulli, and Homarr
-                            dashboard for monitoring and maintenance.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card feature-card h-100">
-                        <div class="feature-icon">
-                            <i class="bi bi-shield-check text-white"></i>
-                        </div>
-                        <h5>Secure & Automated</h5>
-                        <p class="text-muted small">Docker Secrets and GPU-accelerated transcoding
-                            in a containerized environment.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Architecture Section -->
-    <section id="architecture" class="helios-section">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-5 mb-4 mb-lg-0">
-                    <span class="helios-badge mb-3 d-inline-block">MODULAR ARCHITECTURE</span>
-                    <h2 class="mb-3">Docker Compose Stack</h2>
-                    <p class="text-muted mb-4">HELIOS uses Docker Compose's include feature to organize services into
-                        logical modules with purpose-built network isolation.</p>
-
-                    <h6 class="text-uppercase mb-3" style="color: var(--text-muted); font-size: 0.75rem;">Network
-                        Architecture</h6>
-                    <div class="mb-4">
-                        <span class="service-pill">helios_proxy</span>
-                        <span class="service-pill">helios_default</span>
-                        <span class="service-pill">helios_console_agent</span>
-                    </div>
-
-                    <h6 class="text-uppercase mb-3" style="color: var(--text-muted); font-size: 0.75rem;">Key Features
-                    </h6>
-                    <ul class="list-unstyled">
-                        <li class="mb-2"><i class="bi bi-check-circle me-2"
-                                style="color: var(--helios-color);"></i>GPU-accelerated Plex transcoding</li>
-                        <li class="mb-2"><i class="bi bi-check-circle me-2"
-                                style="color: var(--helios-color);"></i>Docker Secrets for credentials</li>
-                        <li class="mb-2"><i class="bi bi-check-circle me-2"
-                                style="color: var(--helios-color);"></i>Centralized config at /etc/HELIOS</li>
-                    </ul>
-                </div>
-                <div class="col-lg-7">
-                    <!-- Proxmox Host Diagram -->
-                    <div class="arch-cluster-box">
-                        <div class="arch-cluster-title">🖥️ PROXMOX VE HOST: <strong>virgil</strong></div>
-
-                        <!-- HELIOS VM Box -->
-                        <div class="arch-vm-box">
-                            <div class="arch-vm-name">docker</div>
-                            <div class="arch-vm-path">/root/HELIOS/</div>
-
-                            <!-- Docker Stacks Row -->
-                            <div class="arch-stacks-row">
-                                <!-- Console Stack -->
-                                <div class="arch-stack-box console">
-                                    <div class="arch-stack-title">Console Stack</div>
-                                    <div class="arch-services">
-                                        <span class="arch-service-tag">Portainer</span>
-                                        <span class="arch-service-tag">Homarr</span>
-                                        <span class="arch-service-tag">Tautulli</span>
-                                        <span class="arch-service-tag">FlareSolverr</span>
-                                    </div>
-                                </div>
-
-                                <!-- Media Stack -->
-                                <div class="arch-stack-box media">
-                                    <div class="arch-stack-title">Media Stack</div>
-                                    <div class="arch-services">
-                                        <span class="arch-service-tag">Plex</span>
-                                        <span class="arch-service-tag">Radarr</span>
-                                        <span class="arch-service-tag">Sonarr</span>
-                                        <span class="arch-service-tag">Bazarr</span>
-                                        <span class="arch-service-tag">SABnzbd</span>
-                                        <span class="arch-service-tag">Prowlarr</span>
-                                        <span class="arch-service-tag">Recyclarr</span>
-                                        <span class="arch-service-tag">Seerr</span>
-                                        <span class="arch-service-tag">Wizarr</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- System Components Section -->
-    <section id="components">
-        <div class="container">
-            <h2 class="text-center">System Components</h2>
-            <div class="row g-4">
-                <!-- Media Management -->
-                <div class="col-md-4">
-                    <div class="card component-card h-100">
-                        <h5 class="mb-4">🎬 Media Management</h5>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/wizarr.png"
-                                class="component-icon me-3" alt="Wizarr">
-                            <div>
-                                <strong>Wizarr</strong>
-                                <small class="d-block text-muted">User Invitation & Onboarding</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/radarr.png"
-                                class="component-icon me-3" alt="Radarr">
-                            <div>
-                                <strong>Radarr</strong>
-                                <small class="d-block text-muted">Movie Collection</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/sonarr.png"
-                                class="component-icon me-3" alt="Sonarr">
-                            <div>
-                                <strong>Sonarr</strong>
-                                <small class="d-block text-muted">TV Series Collection</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/bazarr.png"
-                                class="component-icon me-3" alt="Bazarr">
-                            <div>
-                                <strong>Bazarr</strong>
-                                <small class="d-block text-muted">Subtitle Management</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/overseerr.png"
-                                class="component-icon me-3" alt="Seerr">
-                            <div>
-                                <strong>Seerr</strong>
-                                <small class="d-block text-muted">Media Request & Discovery</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/prowlarr.png"
-                                class="component-icon me-3" alt="Prowlarr">
-                            <div>
-                                <strong>Prowlarr</strong>
-                                <small class="d-block text-muted">Indexer Management</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/recyclarr.png"
-                                class="component-icon me-3" alt="Recyclarr">
-                            <div>
-                                <strong>Recyclarr</strong>
-                                <small class="d-block text-muted">TRaSH Guide Sync</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/sabnzbd.png"
-                                class="component-icon me-3" alt="SABnzbd">
-                            <div>
-                                <strong>SABnzbd</strong>
-                                <small class="d-block text-muted">Usenet Download Client</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/plex.png"
-                                class="component-icon me-3" alt="Plex">
-                            <div>
-                                <strong>Plex</strong>
-                                <small class="d-block text-muted">Media Server & Streaming</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <img src="https://avatars.githubusercontent.com/u/19256051?v=4" class="component-icon me-3"
-                                alt="Plex Auto Languages" style="border-radius: 4px;">
-                            <div>
-                                <strong>Plex Auto Languages</strong>
-                                <small class="d-block text-muted">Automated Language Management</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Server Management -->
-                <div class="col-md-4">
-                    <div class="card component-card h-100">
-                        <h5 class="mb-4">📊 Server Management</h5>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png"
-                                class="component-icon me-3" alt="Portainer">
-                            <div>
-                                <strong>Portainer</strong>
-                                <small class="d-block text-muted">Container Management</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/tautulli.png"
-                                class="component-icon me-3" alt="Tautulli">
-                            <div>
-                                <strong>Tautulli</strong>
-                                <small class="d-block text-muted">Media Server Analytics</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/homarr.png"
-                                class="component-icon me-3" alt="Homarr">
-                            <div>
-                                <strong>Homarr</strong>
-                                <small class="d-block text-muted">Dashboard & Service Management</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/flaresolverr.png"
-                                class="component-icon me-3" alt="FlareSolverr">
-                            <div>
-                                <strong>FlareSolverr</strong>
-                                <small class="d-block text-muted">Proxy & Anti-Bot Protection</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Infrastructure -->
-                <div class="col-md-4">
-                    <div class="card component-card h-100">
-                        <h5 class="mb-4">🔧 Infrastructure</h5>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/proxmox.png"
-                                class="component-icon me-3" alt="Proxmox">
-                            <div>
-                                <strong>Proxmox VE</strong>
-                                <small class="d-block text-muted">Virtualization Platform (hosts HELIOS VM)</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/docker.png"
-                                class="component-icon me-3" alt="Docker">
-                            <div>
-                                <strong>Docker</strong>
-                                <small class="d-block text-muted">Container Orchestration</small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/nvidia.png"
-                                class="component-icon me-3" alt="NVIDIA">
-                            <div>
-                                <strong>NVIDIA GPU</strong>
-                                <small class="d-block text-muted">Hardware Transcoding</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Example Deployment Section -->
-    <section id="deployment" class="section-dark">
-        <div class="container">
-            <h2 class="text-center">Example Deployment</h2>
-            <p class="text-center text-muted mb-5">Service endpoints for a typical HELIOS deployment</p>
-            <div class="row g-3">
-                <!-- Media Services -->
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Plex</h6>
-                            <span class="deployment-url">:32400</span>
-                            <p class="text-muted small mt-2 mb-0">Media streaming</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Wizarr</h6>
-                            <span class="deployment-url">:5690</span>
-                            <p class="text-muted small mt-2 mb-0">User onboarding</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Seerr</h6>
-                            <span class="deployment-url">:5055</span>
-                            <p class="text-muted small mt-2 mb-0">Media requests</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Radarr</h6>
-                            <span class="deployment-url">:7878</span>
-                            <p class="text-muted small mt-2 mb-0">Movie management</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Sonarr</h6>
-                            <span class="deployment-url">:8989</span>
-                            <p class="text-muted small mt-2 mb-0">TV management</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Bazarr</h6>
-                            <span class="deployment-url">:6767</span>
-                            <p class="text-muted small mt-2 mb-0">Subtitles</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Prowlarr</h6>
-                            <span class="deployment-url">:9696</span>
-                            <p class="text-muted small mt-2 mb-0">Indexer management</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>SABnzbd</h6>
-                            <span class="deployment-url">:8080</span>
-                            <p class="text-muted small mt-2 mb-0">Usenet downloads</p>
-                        </div>
-                    </div>
-                </div>
-                <!-- Console Services -->
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Homarr</h6>
-                            <span class="deployment-url">:7575</span>
-                            <p class="text-muted small mt-2 mb-0">Dashboard</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Portainer</h6>
-                            <span class="deployment-url">:9443</span>
-                            <p class="text-muted small mt-2 mb-0">Container management</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>Tautulli</h6>
-                            <span class="deployment-url">:8181</span>
-                            <p class="text-muted small mt-2 mb-0">Plex analytics</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card h-100">
-                        <div class="card-body p-3 text-center">
-                            <h6>FlareSolverr</h6>
-                            <span class="deployment-url">internal-only</span>
-                            <p class="text-muted small mt-2 mb-0">Anti-bot proxy</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Screenshots Section -->
-    <section id="screenshots">
-        <div class="container">
-            <h2 class="text-center">Screenshots & Demos</h2>
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="card screenshot-card h-100"
-                        onclick="openLightbox('./media/homarr.png', 'Homarr Dashboard Overview')">
-                        <img src="./media/homarr.png" alt="Homarr Dashboard">
-                        <div class="card-body text-center">
-                            <p class="mb-0">Homarr Dashboard Overview</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card screenshot-card h-100"
-                        onclick="openLightbox('./media/portainer.png', 'Portainer Management Dashboard')">
-                        <img src="./media/portainer.png" alt="Portainer Dashboard">
-                        <div class="card-body text-center">
-                            <p class="mb-0">Portainer Management Dashboard</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card screenshot-card h-100"
-                        onclick="openLightbox('./media/pve.png', 'Proxmox Virtual Environment')">
-                        <img src="./media/pve.png" alt="Proxmox VE">
-                        <div class="card-body text-center">
-                            <p class="mb-0">Proxmox Virtual Environment</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Technical Skills Section -->
-    <section id="skills" class="section-dark">
-        <div class="container">
-            <h2 class="text-center">Technical Skills Demonstrated</h2>
-            <div class="row g-4">
-                <div class="col-6 col-md-3">
-                    <div class="card skill-card h-100">
-                        <i class="bi bi-server skill-icon" style="color: var(--secondary-color);"></i>
-                        <h6>Infrastructure & DevOps</h6>
-                        <p class="small text-muted mb-0">Docker, GPU passthrough, orchestration</p>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card skill-card h-100">
-                        <i class="bi bi-film skill-icon" style="color: var(--helios-color);"></i>
-                        <h6>Media Automation</h6>
-                        <p class="small text-muted mb-0">*arr stack, Plex, automated workflows</p>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card skill-card h-100">
-                        <i class="bi bi-shield-lock skill-icon" style="color: var(--accent-color);"></i>
-                        <h6>Security</h6>
-                        <p class="small text-muted mb-0">Docker Secrets, isolated networks</p>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card skill-card h-100">
-                        <i class="bi bi-terminal skill-icon" style="color: var(--secondary-color);"></i>
-                        <h6>Scripting & Ops</h6>
-                        <p class="small text-muted mb-0">Bash automation, API connectivity</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container text-center">
-            <div class="helios-footer mb-3">
-                <img src="./media/sun.apng" alt="HELIOS" style="width: 300px; height: auto;">
-            </div>
-            <p class="mb-0">
-                <a href="https://github.com/pjmarz/HELIOS" class="me-3"><i class="bi bi-github me-1"></i>GitHub</a>
-                <a href="https://github.com/pjmarz/HELIOS#readme"><i class="bi bi-book me-1"></i>Documentation</a>
-            </p>
-        </div>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Lightbox Modal -->
-    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
-        <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
-        <img id="lightbox-img" src="" alt="">
-        <div class="lightbox-caption" id="lightbox-caption"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <a href="https://peterjamarino.com/" class="brand"><span aria-hidden="true"></span>PJMARZ</a>
+  <nav aria-label="Project">
+    <a href="#features">Workflow</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#components">Services</a>
+    <a href="#screenshots">Screenshots</a>
+  </nav>
+  <a class="repo" href="https://github.com/pjmarz/HELIOS">GitHub <span aria-hidden="true">→</span></a>
+</header>
+<main id="main">
+  <div class="hero">
+    <div class="inner">
+      <p class="kicker">Self-hosted media</p>
+      <h1>HELIOS</h1>
+      <p class="lead">What happens after you request a movie? Follow it from the search box to your screen through my self-hosted Plex stack.</p>
+      <div class="actions">
+        <a class="primary" href="#features">Follow a request ↓</a>
+        <a href="https://github.com/pjmarz/HELIOS#readme">Read the guide</a>
+      </div>
     </div>
+  </div>
 
-    <script>
-        function openLightbox(src, caption) {
-            const lightbox = document.getElementById('lightbox');
-            const img = document.getElementById('lightbox-img');
-            const captionEl = document.getElementById('lightbox-caption');
+  <section id="features" aria-labelledby="flow">
+    <p class="kicker">Media workflow</p>
+    <div class="row">
+      <h2 id="flow">How a request reaches Plex</h2>
+      <div class="toggle" role="group" aria-label="Request type" hidden>
+        <button aria-pressed="true" type="button">Movie</button>
+        <button aria-pressed="false" type="button">TV series</button>
+      </div>
+    </div>
+    <ol class="cards">
+      <li>
+        <div class="row" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg>01</div>
+        <h3>Seerr</h3><p id="request">Find a movie or series and send a request to the library.</p>
+      </li>
+      <li aria-live="polite" aria-atomic="true">
+        <div class="row" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 9v6l-4 2v-8z"/></svg>02</div>
+        <h3 id="manager">Radarr &amp; Sonarr</h3><p id="match">Radarr selects movies and Sonarr selects episodes using your quality settings.</p>
+      </li>
+      <li>
+        <div class="row" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>03</div>
+        <h3>SABnzbd</h3><p id="import">Download the files. The requesting service imports them into the library.</p>
+      </li>
+      <li>
+        <div class="row" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4z"/></svg>04</div>
+        <h3>Plex</h3><p>Play the original file when possible. The GPU helps convert video when a device needs another format.</p>
+      </li>
+    </ol>
+  </section>
 
-            img.src = src;
-            captionEl.textContent = caption;
-            lightbox.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
+  <section id="architecture" aria-labelledby="stack">
+    <p class="kicker">Simplified architecture</p>
+    <h2 id="stack">One server, two Compose modules</h2>
+    <p class="summary">Virgil hosts a virtual machine on Proxmox. Inside it, one Docker Compose project includes two files. This keeps the library workflow and the tools I use to manage it easy to review separately.</p>
+    <div id="components" class="modules">
+      <div>
+        <h3>Media &amp; playback <small>10 services</small></h3>
+        <dl>
+          <dt>Access and requests</dt><dd>Wizarr handles invitations. Seerr collects requests.</dd>
+          <dt>Selection and download</dt><dd>Prowlarr supplies indexers. Recyclarr keeps quality profiles consistent. Radarr and Sonarr manage the queue and imports around SABnzbd.</dd>
+          <dt>Library and playback</dt><dd>Bazarr finds subtitles. Plex serves the library. Plex Auto Languages applies language preferences across episodes.</dd>
+        </dl>
+        <a href="https://github.com/pjmarz/HELIOS/blob/main/deployments/media/docker-compose.yml">Media Compose file →</a>
+      </div>
+      <div>
+        <h3>Management <small>5 services</small></h3>
+        <dl>
+          <dt>Dashboard and statistics</dt><dd>Homarr brings the tools together. Tautulli shows playback activity and whether a stream needs transcoding.</dd>
+          <dt>Container management</dt><dd>Portainer communicates with its Agent over a dedicated network to manage the containers.</dd>
+          <dt>Indexer support</dt><dd>FlareSolverr helps Prowlarr handle certain indexer requests.</dd>
+        </dl>
+        <a href="https://github.com/pjmarz/HELIOS/blob/main/deployments/console/docker-compose.yml">Console Compose file →</a>
+      </div>
+    </div>
+  </section>
 
-        function closeLightbox(event) {
-            if (event.target.id === 'lightbox' || event.target.classList.contains('lightbox-close')) {
-                const lightbox = document.getElementById('lightbox');
-                lightbox.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        }
+  <section id="screenshots" aria-labelledby="snapshots">
+    <p class="kicker">Screenshots</p>
+    <h2 id="snapshots">Behind the library</h2>
+    <p>Open a saved screenshot to see each layer, from the dashboard to the host.</p>
+    <div class="shots">
+      <a href="media/homarr.png">Homarr <span>Service dashboard →</span></a>
+      <a href="media/portainer.png">Portainer <span>Container management →</span></a>
+      <a href="media/pve.png">Proxmox <span>Virtual machines →</span></a>
+    </div>
+  </section>
 
-        // Close on Escape key
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                const lightbox = document.getElementById('lightbox');
-                lightbox.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        });
-    </script>
+  <section id="deployment" aria-labelledby="notes">
+    <p class="kicker">Project notes</p>
+    <h2 id="notes">Keeping playback reliable</h2>
+    <details><summary>What if a request never arrives?</summary>
+      <p>Start with Seerr. If it passed the request along, check Radarr or Sonarr for a match. A completed download in SABnzbd narrows the search to import history and Plex library visibility.</p>
+    </details>
+    <details><summary>Why does the GPU matter?</summary>
+      <p>Direct Play sends the original file to a compatible device. When Plex must convert video, it can use the NVIDIA GPU. After a kernel change, I check that the container can see the GPU and verify hardware transcoding with a real stream.</p>
+    </details>
+    <details id="skills"><summary>How do I check the stack after an update?</summary>
+      <p>I verify the environment, probe service APIs and check playback. The <a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/README.md">script guide</a> explains the host prerequisites and preview options.</p>
+    </details>
+  </section>
+</main>
+<div class="signature-art" hidden>
+  <img data-src="media/HELIOS.gif" alt="HELIOS" hidden>
+  <canvas role="img" aria-label="HELIOS" hidden></canvas>
+  <button type="button" hidden>Play animation</button>
+</div>
+<footer><a href="https://peterjamarino.com/">Peter Marino</a><a href="https://github.com/pjmarz/HELIOS/blob/main/CHANGELOG.md">Changelog</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const toggle = document.querySelector('.toggle');
+  const buttons = toggle.querySelectorAll('button');
+  function showRequest(tv) {
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === Number(tv))));
+    document.getElementById('request').textContent = tv
+      ? 'Find a series and request the seasons you want to watch.'
+      : 'Find a movie and send a request to the library.';
+    document.getElementById('manager').textContent = tv ? 'Sonarr' : 'Radarr';
+    document.getElementById('match').textContent = tv
+      ? 'Track episodes and choose releases that match the series quality profile.'
+      : 'Choose a release that matches the movie’s quality profile.';
+    document.getElementById('import').textContent = tv
+      ? 'Download the episodes. Sonarr sorts them into seasons in the TV library.'
+      : 'Download the movie. Radarr then imports it into the movie library.';
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => showRequest(i === 1)));
+  showRequest(false);
+  toggle.hidden = false;
+</script>
+<script>
+  // Keep the original animation off the network until its footer is visible.
+  const signature = document.querySelector('.signature-art');
+  const logo = signature.querySelector('img');
+  const still = signature.querySelector('canvas');
+  const control = signature.querySelector('button');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function setMotion(play) {
+    logo.hidden = !play;
+    still.hidden = play;
+    control.textContent = play ? 'Stop animation' : 'Play animation';
+  }
+  logo.onload = () => {
+    still.width = logo.naturalWidth;
+    still.height = logo.naturalHeight;
+    still.getContext('2d').drawImage(logo, 0, 0);
+    setMotion(!reduced.matches);
+    control.hidden = false;
+    control.onclick = () => setMotion(logo.hidden);
+    reduced.addEventListener('change', () => setMotion(!reduced.matches));
+  };
+  logo.onerror = () => { signature.hidden = true; };
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    logo.src = logo.dataset.src;
+  });
+  signature.hidden = false;
+  observer.observe(signature);
+</script>
 </body>
-
 </html>
