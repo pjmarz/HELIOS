@@ -5,6 +5,17 @@ All notable changes to the HELIOS project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Dec 13 · Documentation.** Redesigned the [README](README.md) and [project tour](https://pjmarz.github.io/HELIOS/) around the path from a request to Plex. Expanded the service map, architecture notes, maintenance guidance and troubleshooting examples.
+- **Dec 12 · Maintenance.** Scoped Compose actions to HELIOS. [Media cleanup](scripts/README.md) previews paths by default and requires explicit confirmation, idle queues and verified storage before applying changes.
+- **Oct 17 · Rebuilds.** Dry runs validate Compose configuration without changing services. Live rebuilds capture recovery state and verify service health afterward.
+- **Sep 6–18 · Images.** Returned Wizarr to the latest tag, moved Plex Auto Languages to the JourneyDocker fork and added retries for registry responses with a Retry-After header.
+- **Aug 6–30 · Networking.** Kept FlareSolverr internal and added a health check. Removed unused Portainer bindings, added agent authentication and documented optional failure notifications.
+- **Jun 23–26 · Reliability.** Added retries for transient image pulls and clarified where the project reads its environment settings.
+
 ## [1.20.3] - 2026-06-07
 
 ### Added
