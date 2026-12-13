@@ -18,6 +18,7 @@
     <a href="#architecture">Architecture</a>
     <a href="#components">Services</a>
     <a href="#screenshots">Screenshots</a>
+    <a href="#skills">Skills</a>
   </nav>
   <a class="repo" href="https://github.com/pjmarz/HELIOS">GitHub <span aria-hidden="true">→</span></a>
 </header>
@@ -87,6 +88,35 @@
         <a href="https://github.com/pjmarz/HELIOS/blob/main/deployments/console/docker-compose.yml">Console Compose file →</a>
       </div>
     </div>
+    <details class="deep">
+      <summary>Service directory · 15 upstream links</summary>
+      <div class="directory">
+          <a href="https://github.com/wizarrrr/wizarr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/wizarr.png" width="24" alt="">Wizarr</a>
+          <a href="https://github.com/seerr-team/seerr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/seerr.png" width="24" alt="">Seerr</a>
+          <a href="https://github.com/Radarr/Radarr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/radarr.png" width="24" alt="">Radarr</a>
+          <a href="https://github.com/Sonarr/Sonarr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/sonarr.png" width="24" alt="">Sonarr</a>
+          <a href="https://github.com/Prowlarr/Prowlarr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/prowlarr.png" width="24" alt="">Prowlarr</a>
+          <a href="https://github.com/recyclarr/recyclarr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/recyclarr.png" width="24" alt="">Recyclarr</a>
+          <a href="https://github.com/sabnzbd/sabnzbd"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/sabnzbd.png" width="24" alt="">SABnzbd</a>
+          <a href="https://github.com/morpheus65535/bazarr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/bazarr.png" width="24" alt="">Bazarr</a>
+          <a href="https://github.com/plexinc/pms-docker"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/plex.png" width="24" alt="">Plex</a>
+          <a href="https://github.com/RemiRigal/Plex-Auto-Languages"><img loading="lazy" referrerpolicy="no-referrer" src="https://avatars.githubusercontent.com/u/19256051?v=4" width="24" alt="">Plex Auto Languages</a>
+          <a href="https://github.com/homarr-labs/homarr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/homarr.png" width="24" alt="">Homarr</a>
+          <a href="https://github.com/Tautulli/Tautulli"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/tautulli.png" width="24" alt="">Tautulli</a>
+          <a href="https://github.com/portainer/portainer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png" width="24" alt="">Portainer</a>
+          <a href="https://github.com/portainer/agent"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png" width="24" alt="">Portainer Agent</a>
+          <a href="https://github.com/FlareSolverr/FlareSolverr"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/flaresolverr.png" width="24" alt="">FlareSolverr</a>
+      </div>
+    </details>
+    <details class="deep">
+      <summary>How Compose, networks, secrets and GPU access fit together</summary>
+      <dl>
+        <dt>Compose layout</dt><dd>The root project <code>helios</code> includes the media and console files. Each module shares configuration through YAML anchors. Start at the root so both modules inherit the same project and shared resources.</dd>
+        <dt>Three networks</dt><dd>Media services use <code>helios_default</code>. Homarr, Tautulli and FlareSolverr also join <code>helios_proxy</code>. Portainer talks to its agent over <code>helios_console_agent_network</code>. The agent mounts the Docker socket. Homarr also reads it for discovery.</dd>
+        <dt>Configuration and secrets</dt><dd>The host supplies <code>env.sh</code> and a private Compose <code>.env</code>. Keep the separately provisioned Portainer setting during recovery. Compose mounts the file-backed Plex token at <code>/run/secrets/plex_token</code> for Plex Auto Languages, which waits for Plex to pass its health check.</dd>
+        <dt>GPU and temporary storage</dt><dd>Proxmox passes the NVIDIA GPU to the VM. Compose reserves GPU access for Plex and mounts a 16 GiB memory-backed volume at <code>/transcode</code>. After a kernel update, check the GPU inside Plex and confirm hardware use during a transcode. Direct Play skips that step.</dd>
+      </dl>
+    </details>
   </section>
 
   <section id="screenshots" aria-labelledby="snapshots">
@@ -100,6 +130,30 @@
     </div>
   </section>
 
+  <section id="skills" aria-labelledby="engineering">
+    <p class="kicker">Technical skills</p>
+    <h2 id="engineering">Engineering behind HELIOS</h2>
+    <div class="skills">
+      <div><h3>Container orchestration</h3><p>I split 15 services into two modules so I can change the media pipeline and management tools independently while running one Compose project.</p><a href="https://github.com/pjmarz/HELIOS/blob/main/docker-compose.yml">Root Compose file →</a></div>
+      <div><h3>Network design</h3><p>Portainer reaches Docker through an agent on a separate network. The management server can control containers without mounting the socket itself.</p><a href="https://github.com/pjmarz/HELIOS/blob/main/deployments/console/docker-compose.yml">Console networks →</a></div>
+      <div><h3>Hardware acceleration</h3><p>When a player needs a different format, Plex can use the NVIDIA GPU. A 16 GiB RAM volume holds temporary files during the conversion.</p><a href="https://github.com/pjmarz/HELIOS/blob/main/deployments/media/docker-compose.yml">Plex configuration →</a></div>
+      <div><h3>Maintenance automation</h3><p>I preview updates before applying them, then check the service APIs. A running container can still reject requests.</p><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/README.md">Script guide →</a></div>
+    </div>
+    <details class="deep">
+      <summary>Browse maintenance scripts</summary>
+      <dl>
+        <dt><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/system-verify.sh">system-verify.sh</a></dt><dd>Checks Docker, configuration, secrets and storage prerequisites.</dd>
+        <dt><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/test-api-connectivity.sh">test-api-connectivity.sh</a></dt><dd>Probes service APIs to find failures a container status check can miss.</dd>
+        <dt><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/docker-rebuild.sh">docker-rebuild.sh</a></dt><dd>Previews image updates with <code>--dry-run</code> and checks service health after an update.</dd>
+        <dt><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/compose-up.sh">compose-up.sh</a></dt><dd>Starts HELIOS from the root Compose file.</dd>
+        <dt><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/compose-down.sh">compose-down.sh</a></dt><dd>Stops the HELIOS project and keeps its volumes.</dd>
+        <dt><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/compose-refresh.sh">compose-refresh.sh</a></dt><dd>Runs the stop and start scripts in order. Expect a playback interruption.</dd>
+        <dt><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/docker-restart.sh">docker-restart.sh</a></dt><dd>Restarts Docker itself. This can interrupt every stack on the host.</dd>
+        <dt><a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/media-clean.sh">media-clean.sh</a></dt><dd>Lists cleanup candidates by default. Applying changes requires confirmation, idle queues and verified storage.</dd>
+      </dl>
+    </details>
+  </section>
+
   <section id="deployment" aria-labelledby="notes">
     <p class="kicker">Project notes</p>
     <h2 id="notes">Keeping playback reliable</h2>
@@ -109,7 +163,7 @@
     <details><summary>Why does the GPU matter?</summary>
       <p>Direct Play sends the original file to a compatible device. When Plex must convert video, it can use the NVIDIA GPU. After a kernel change, I check that the container can see the GPU and verify hardware transcoding with a real stream.</p>
     </details>
-    <details id="skills"><summary>How do I check the stack after an update?</summary>
+    <details><summary>How do I check the stack after an update?</summary>
       <p>I verify the environment, probe service APIs and check playback. The <a href="https://github.com/pjmarz/HELIOS/blob/main/scripts/README.md">script guide</a> explains the host prerequisites and preview options.</p>
     </details>
   </section>
@@ -117,7 +171,6 @@
 <div class="signature-art" hidden>
   <img data-src="media/HELIOS.gif" alt="HELIOS" hidden>
   <canvas role="img" aria-label="HELIOS" hidden></canvas>
-  <button type="button" hidden>Play animation</button>
 </div>
 <footer><a href="https://peterjamarino.com/">Peter Marino</a><a href="https://github.com/pjmarz/HELIOS/blob/main/CHANGELOG.md">Changelog</a><a href="#top">Back to top ↑</a></footer>
 <script>
@@ -145,20 +198,16 @@
   const signature = document.querySelector('.signature-art');
   const logo = signature.querySelector('img');
   const still = signature.querySelector('canvas');
-  const control = signature.querySelector('button');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function setMotion(play) {
     logo.hidden = !play;
     still.hidden = play;
-    control.textContent = play ? 'Stop animation' : 'Play animation';
   }
   logo.onload = () => {
     still.width = logo.naturalWidth;
     still.height = logo.naturalHeight;
     still.getContext('2d').drawImage(logo, 0, 0);
     setMotion(!reduced.matches);
-    control.hidden = false;
-    control.onclick = () => setMotion(logo.hidden);
     reduced.addEventListener('change', () => setMotion(!reduced.matches));
   };
   logo.onerror = () => { signature.hidden = true; };

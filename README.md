@@ -6,7 +6,7 @@
 
 ## How a request becomes a stream
 
-| 1 · Request | 2 · Select | 3 · Download | 4 · Watch |
+| Request | Select | Download | Watch |
 | --- | --- | --- | --- |
 | Seerr | Radarr or Sonarr | SABnzbd | Plex |
 
@@ -20,7 +20,7 @@ Radarr handles movies and Sonarr handles series. Once SABnzbd finishes, the requ
 | Find a service that stopped responding | [API connectivity tests](scripts/test-api-connectivity.sh) |
 | Plan an image update | [Rebuild script](scripts/docker-rebuild.sh) with `--dry-run` |
 | Review files before cleanup | [Safe previews](scripts/README.md#safe-previews-and-generation) |
-| Follow the media and management services | [Service map](#service-map) |
+| Find a service or maintenance script | [Service map](#service-map) · [Script inventory](#script-inventory) |
 
 > **Before running a script**<br>
 > This is a working deployment with private configuration. A fresh clone lacks the host’s environment, secrets and storage mounts.
@@ -29,25 +29,85 @@ Radarr handles movies and Sonarr handles series. Once SABnzbd finishes, the requ
 
 ## Service map
 
-The root Compose file includes two modules. The media module moves requests through the library. The console module provides administration and monitoring.
+Select a service to open its upstream project. The two Compose files show how HELIOS connects the services.
 
-| Module | Services | Purpose |
-| --- | --- | --- |
-| [Media](deployments/media/docker-compose.yml) | Wizarr, Seerr | Manage invitations and requests. |
-| Media | Radarr, Sonarr, Prowlarr, Recyclarr | Select releases, coordinate indexers and synchronize quality profiles. |
-| Media | SABnzbd, Bazarr | Download files and find subtitles. |
-| Media | Plex, Plex Auto Languages | Serve the library and remember playback preferences across episodes. |
-| [Console](deployments/console/docker-compose.yml) | Homarr, Tautulli | Show service status and playback activity. |
-| Console | Portainer, Portainer Agent, FlareSolverr | Manage containers and support indexer requests. |
+### Media and playback
+
+[Media Compose file](deployments/media/docker-compose.yml)
+
+| Service | Role |
+| --- | --- |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/wizarr.png" width="24" alt=""> [Wizarr](https://github.com/wizarrrr/wizarr) | Invites viewers and manages access expiry. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/seerr.png" width="24" alt=""> [Seerr](https://github.com/seerr-team/seerr) | Sends approved requests to Radarr or Sonarr. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/radarr.png" width="24" alt=""> [Radarr](https://github.com/Radarr/Radarr) | Selects movies and imports completed downloads. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/sonarr.png" width="24" alt=""> [Sonarr](https://github.com/Sonarr/Sonarr) | Tracks episodes and sorts them into seasons. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/prowlarr.png" width="24" alt=""> [Prowlarr](https://github.com/Prowlarr/Prowlarr) | Shares indexers with Radarr and Sonarr. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/recyclarr.png" width="24" alt=""> [Recyclarr](https://github.com/recyclarr/recyclarr) | Keeps quality profiles and custom formats in sync. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/sabnzbd.png" width="24" alt=""> [SABnzbd](https://github.com/sabnzbd/sabnzbd) | Downloads and unpacks files before import. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/bazarr.png" width="24" alt=""> [Bazarr](https://github.com/morpheus65535/bazarr) | Finds subtitles for movies and episodes. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/plex.png" width="24" alt=""> [Plex](https://github.com/plexinc/pms-docker) | Serves the library and transcodes when needed. |
+| <img src="https://avatars.githubusercontent.com/u/19256051?v=4" width="24" alt=""> [Plex Auto Languages](https://github.com/RemiRigal/Plex-Auto-Languages) | Carries audio and subtitle choices across episodes. |
+
+### Management
+
+[Console Compose file](deployments/console/docker-compose.yml)
+
+| Service | Role |
+| --- | --- |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/homarr.png" width="24" alt=""> [Homarr](https://github.com/homarr-labs/homarr) | Brings service status and shortcuts into one dashboard. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/tautulli.png" width="24" alt=""> [Tautulli](https://github.com/Tautulli/Tautulli) | Tracks playback history and transcode activity. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png" width="24" alt=""> [Portainer](https://github.com/portainer/portainer) | Manages containers, networks and volumes. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/portainer.png" width="24" alt=""> [Portainer Agent](https://github.com/portainer/agent) | Connects Portainer to the Docker host. |
+| <img src="https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/flaresolverr.png" width="24" alt=""> [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) | Handles selected indexer requests for Prowlarr. |
 
 <details>
-<summary><strong>Networks, configuration and GPU</strong></summary>
+<summary><strong>Architecture · Compose, networks, secrets and GPU</strong></summary>
 
-- The media services use the default network. The proxy network connects the dashboard and supporting services. A separate network carries Portainer’s agent traffic.
-- The host supplies `env.sh`, a private Compose `.env` and file-based Docker secrets. Preserve the separately provisioned Portainer entry during recovery.
-- Plex uses GPU passthrough and a 16 GiB memory-backed transcode volume. Verify hardware access from inside the container after a kernel change.
+**Compose layout**
+
+The root project `helios` includes the media and console files. Each module shares configuration through YAML anchors. Start at the root so both modules inherit the same project and shared resources.
+
+**Three networks**
+
+Media services use `helios_default`. Homarr, Tautulli and FlareSolverr also join `helios_proxy`. Portainer talks to its agent over `helios_console_agent_network`. The agent mounts the Docker socket. Homarr also reads it for discovery.
+
+**Configuration and secrets**
+
+The host supplies `env.sh` and a private Compose `.env`. Keep the separately provisioned Portainer setting during recovery. Compose mounts the file-backed Plex token at `/run/secrets/plex_token` for Plex Auto Languages, which waits for Plex to pass its health check.
+
+**GPU and temporary storage**
+
+Proxmox passes the NVIDIA GPU to the VM. Compose reserves GPU access for Plex and mounts a 16 GiB memory-backed volume at `/transcode`. After a kernel update, check the GPU inside Plex and confirm hardware use during a transcode. Direct Play skips that step.
 
 </details>
+
+## Script inventory
+
+[Script guide](scripts/README.md) · [Environment checks](scripts/README.md#environment-management)
+
+| Maintenance script | What it does |
+| --- | --- |
+| [system-verify.sh](scripts/system-verify.sh) | Checks Docker, configuration, secrets and storage prerequisites. |
+| [test-api-connectivity.sh](scripts/test-api-connectivity.sh) | Probes service APIs to find failures a container status check can miss. |
+| [docker-rebuild.sh](scripts/docker-rebuild.sh) | Previews image updates with `--dry-run` and checks service health after an update. |
+| [compose-up.sh](scripts/compose-up.sh) | Starts HELIOS from the root Compose file. |
+| [compose-down.sh](scripts/compose-down.sh) | Stops the HELIOS project and keeps its volumes. |
+| [compose-refresh.sh](scripts/compose-refresh.sh) | Runs the stop and start scripts in order. Expect a playback interruption. |
+| [docker-restart.sh](scripts/docker-restart.sh) | Restarts Docker itself. This can interrupt **every stack on the host**. |
+| [media-clean.sh](scripts/media-clean.sh) | Lists cleanup candidates by default. Applying changes requires confirmation, idle queues and verified storage. |
+
+<details>
+<summary><strong>Shared helpers and regression tests</strong></summary>
+
+- [_common.sh](scripts/_common.sh) — Shares path detection, environment loading, logging and error handling across scripts.
+- [helios_env.py](scripts/helios_env.py) — Validates the private Compose environment and writes only when explicitly requested.
+- [media_clean.py](scripts/media_clean.py) — Checks paths, locks and queue activity for the cleanup script.
+
+The tests cover [Compose scope](scripts/test_compose_scope.py), [environment handling](scripts/test_helios_env.py) and [cleanup safeguards](scripts/test_media_clean.py).
+
+</details>
+
+## Storage and recovery
 
 <details>
 <summary><strong>Storage, volumes and ownership</strong></summary>
@@ -104,7 +164,7 @@ Check its status in Seerr, then the activity queue in Radarr or Sonarr. If SABnz
 </details>
 
 <details>
-<summary><strong>Wizarr — invite expiry</strong></summary>
+<summary><strong>Wizarr</strong></summary>
 
 Wizarr drives Plex access by setting an expiry on a user and letting its own
 scheduler remove them (`expiry_action=delete`, which runs every 15 minutes).
@@ -125,7 +185,7 @@ Three things are worth knowing before automating against its API:
 </details>
 
 <details>
-<summary><strong>Plex — HTTP 400 from a shared host IP</strong></summary>
+<summary><strong>Plex</strong></summary>
 
 When many services share one host, they also share a cookie origin: **cookies
 ignore the port**, so every service on `http://<host>:<port>` writes into the

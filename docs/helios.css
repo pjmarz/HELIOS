@@ -78,6 +78,7 @@ dt { margin: 18px 0 3px; font-weight: bold }
 .shots span { display: block; font-size: 14px; font-weight: normal; color: var(--copy) }
 summary { cursor: pointer; font-weight: bold; padding: 17px 0 }
 summary::marker, details a { color: var(--gold) }
+details p a { text-decoration: underline; text-underline-offset: 3px }
 details p { padding-bottom: 20px }
 footer { padding: 28px 0; flex-wrap: wrap }
 @media (max-width: 940px) {
@@ -111,16 +112,31 @@ footer { padding: 28px 0; flex-wrap: wrap }
 }
 
 .signature-art {
-  min-height: 204px;
+  min-height: 164px;
   width: min(1100px, 89%); margin: auto; text-align: center;
   padding: 26px 0 20px; border-top: 1px solid #273143;
 }
 .signature-art img, .signature-art canvas {
   width: min(230px, 85%); height: 112px; object-fit: contain;
 }
-.signature-art button {
-  display: block; margin: 4px auto 0; padding: 8px 16px; border-radius: 20px;
-  font: 13px Arial, sans-serif; color: #c1cbd9; background: none;
-  border: 1px solid #425064; cursor: pointer;
-}
 .signature-art [hidden] { display: none }
+.modules + .deep, .skills + .deep { margin-top: 28px }
+.deep code { overflow-wrap: anywhere; color: #f7d7b8 }
+.deep dd { max-width: 78ch }
+.directory, .skills { display: grid; gap: 12px }
+.directory { grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr)); padding: 4px 0 24px }
+.directory a {
+  display: flex; gap: 12px; align-items: center; padding: 12px;
+  border-radius: 9px; background: #101722; color: #f4f6fc; font-size: 15px;
+}
+.directory img { width: 26px; height: 26px; object-fit: contain }
+.directory a[href*="github.com/portainer/"] img { background: #f3f5f8; border-radius: 5px; padding: 3px }
+.directory a::after { content: "→"; margin-left: auto; color: var(--gold) }
+.skills { grid-template-columns: 1fr 1fr; gap: 26px 42px }
+.skills > div { border-left: 2px solid #995d33; padding-left: 18px; display: flex; flex-direction: column }
+.skills p { margin: 7px 0 12px; font-size: 15px }
+.skills a { color: var(--gold); margin-top: auto; align-self: flex-start }
+@media (max-width: 760px) {
+  .skills { grid-template-columns: 1fr }
+  nav { justify-content: flex-start; column-gap: 16px }
+}
